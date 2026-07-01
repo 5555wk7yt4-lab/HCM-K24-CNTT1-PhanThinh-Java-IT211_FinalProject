@@ -1,0 +1,216 @@
+### Court Booking API - Test Collection
+
+Base URL: `http://localhost:8080`
+
+---
+
+#### 1. Register
+```http
+POST /api/v1/auth/register
+Content-Type: application/json
+
+{
+  "username": "customer1",
+  "email": "customer1@email.com",
+  "password": "123456",
+  "fullName": "Customer One",
+  "phone": "0912345678"
+}
+```
+
+#### 2. Login
+```http
+POST /api/v1/auth/login
+Content-Type: application/json
+
+{
+  "usernameOrEmail": "customer1",
+  "password": "123456"
+}
+```
+
+#### 3. Refresh Token
+```http
+POST /api/v1/auth/refresh-token
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+```
+
+#### 4. Logout
+```http
+POST /api/v1/auth/logout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "accessToken": "{{accessToken}}",
+  "refreshToken": "{{refreshToken}}"
+}
+```
+
+#### 5. Change Password
+```http
+POST /api/v1/auth/change-password
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "123456",
+  "newPassword": "654321"
+}
+```
+
+#### 6. Forgot Password
+```http
+POST /api/v1/auth/forgot-password
+Content-Type: application/json
+
+{
+  "email": "customer1@email.com"
+}
+```
+
+#### 7. Reset Password
+```http
+POST /api/v1/auth/reset-password
+Content-Type: application/json
+
+{
+  "token": "{{resetToken}}",
+  "newPassword": "123456"
+}
+```
+
+---
+
+#### Admin - Create User
+```http
+POST /api/v1/admin/users
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "username": "manager2",
+  "email": "manager2@email.com",
+  "password": "123456",
+  "fullName": "Manager Two",
+  "phone": "0987654321",
+  "role": "ROLE_MANAGER"
+}
+```
+
+#### Admin - Search Users
+```http
+GET /api/v1/admin/users?keyword=manager&page=0&size=10
+Authorization: Bearer {{adminAccessToken}}
+```
+
+#### Admin - Update User
+```http
+PUT /api/v1/admin/users/1
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Updated Name",
+  "enabled": true
+}
+```
+
+#### Admin - Delete User
+```http
+DELETE /api/v1/admin/users/3
+Authorization: Bearer {{adminAccessToken}}
+```
+
+---
+
+#### Manager - Create Court
+```http
+POST /api/v1/manager/courts
+Authorization: Bearer {{managerAccessToken}}
+Content-Type: application/json
+
+{
+  "name": "San Bong Da A",
+  "description": "San co nhan tao",
+  "address": "123 Duong ABC, Quan 1",
+  "pricePerHour": 200000,
+  "status": "ACTIVE",
+  "timeSlots": [
+    { "startTime": "08:00:00", "endTime": "10:00:00" },
+    { "startTime": "10:00:00", "endTime": "12:00:00" }
+  ]
+}
+```
+
+#### Manager - Upload Court Image
+```http
+POST /api/v1/manager/courts/1/images?isPrimary=true
+Authorization: Bearer {{managerAccessToken}}
+Content-Type: multipart/form-data
+
+file: (binary)
+```
+
+#### Manager - Confirm Booking
+```http
+PUT /api/v1/manager/bookings/1/confirm
+Authorization: Bearer {{managerAccessToken}}
+```
+
+#### Manager - Reject Booking
+```http
+PUT /api/v1/manager/bookings/1/reject
+Authorization: Bearer {{managerAccessToken}}
+Content-Type: application/json
+
+{
+  "rejectReason": "San dang bao tri"
+}
+```
+
+---
+
+#### Customer - List Courts
+```http
+GET /api/v1/customer/courts?keyword=san&page=0&size=10
+Authorization: Bearer {{customerAccessToken}}
+```
+
+#### Customer - Create Booking
+```http
+POST /api/v1/customer/bookings
+Authorization: Bearer {{customerAccessToken}}
+Content-Type: application/json
+
+{
+  "courtId": 1,
+  "timeSlotId": 1,
+  "bookingDate": "2026-07-01",
+  "notes": "Dat san buoi sang"
+}
+```
+
+#### Customer - Booking History
+```http
+GET /api/v1/customer/bookings?page=0&size=10
+Authorization: Bearer {{customerAccessToken}}
+```
+
+#### Customer - Cancel Booking
+```http
+PUT /api/v1/customer/bookings/1/cancel
+Authorization: Bearer {{customerAccessToken}}
+```
+
+---
+
+#### Default Accounts (auto-created on startup)
+| Username | Password   | Role          |
+|----------|------------|---------------|
+| admin    | admin123   | ROLE_ADMIN    |
+| manager  | manager123 | ROLE_MANAGER  |
